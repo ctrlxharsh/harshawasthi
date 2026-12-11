@@ -21,7 +21,7 @@ const portfolioQuery = defineQuery(`{
   "experience": *[_type == "experience"] | order(order asc) { ..., "logo": logo { "url": asset->url } },
   "education": *[_type == "education"] | order(order asc),
   "awards": *[_type == "award"] | order(order asc),
-  "workshops": *[_type == "workshop"] | order(order asc) { ..., "image": image { ..., "url": asset->url } },
+  "workshops": *[_type == "workshop"] | order(order asc) { ..., "videoFileUrl": video.asset->url, "image": image { ..., "url": asset->url } },
   "skills": *[_type == "skill"] | order(order asc)
 }`);
 

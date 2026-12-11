@@ -22,6 +22,69 @@ function article(sections: [string, string][]): PortableTextBlock[] {
 
 const projects: CaseStudy[] = [
   {
+    _id: "project-dkd-qwen",
+    slug: "dkd-qwen",
+    title: "DKD-QWEN",
+    category: "Medical AI research · Phase I complete",
+    authors: "Harsh Awasthi and Pragati Jain",
+    summary: "A 4B language model adapted to diabetic kidney disease literature through continued pretraining of Qwen3.5-4B-Base.",
+    order: 4.4,
+    accent: "deep",
+    technology: ["Qwen3.5", "Continued pretraining", "Domain adaptation", "Medical NLP", "Model evaluation"],
+    image: {
+      url: "/work/dkd-qwen-cover.webp",
+      alt: "Conceptual illustration of a kidney tissue slide with visual feature patterns and document fragments.",
+      caption: "AI-generated conceptual illustration; not a clinical image or experimental result.",
+    },
+    gallery: [
+      { url: "/work/dkd-qwen-roadmap-phase1.webp", alt: "Roadmap in three phases. Phase I, the language core, is done: corpus curation, continued pretraining and held-out evaluation. Phase II, planned for December 2026 to April 2027, covers a DKD benchmark, instruction tuning and fuller evaluation. Phase III is a stretch goal covering kidney pathology, retinal images and clinical data.", caption: "Project roadmap. Phase I is complete; later phases have not been completed." },
+      { url: "/work/dkd-qwen-results.webp", alt: "Bits per character on held-out DKD and general biomedical text, lower is better. DKD text: DKD-Qwen 0.501, Qwen3.5-4B-Base 0.525, Qwen3-4B-Base 0.528, MedGemma-4B-pt 0.565, BioMistral-7B 0.575. General text: 0.536, 0.548, 0.553, 0.585 and 0.599 in the same order.", caption: "Five-model comparison on 100 windows per text set, from a single training run. It measures how well each model predicts text, not clinical accuracy." },
+    ],
+    body: article([
+      ["Research question", "DKD-Qwen is a B.Tech major project by Harsh Awasthi and Pragati Jain at Aligarh Muslim University, supervised by Prof. Nadeem Akhtar. It asks how much continued pretraining on diabetic kidney disease (DKD) text improves a small model's modelling of DKD language, and whether this can be done without losing general biomedical ability. Phase I, the language model core, is complete."],
+      ["Training data", "We filtered 401,546 source records into 21,261 documents and a mix of about 163 million tokens: 68% DKD-focused text, 27% general biomedical text, 5% general web text and a small share of clinical guidelines. Sources include PMC Open Access, MDPI articles and openly available guidelines, filtered by licence; some of these licences allow non-commercial use only. The ADA and KDIGO guidelines were left out pending licence clearance."],
+      ["Training", "We continued pretraining Qwen3.5-4B-Base on about 108.5 million tokens of that mix, updating the language model while keeping the vision encoder frozen. The project adapts an existing pretrained model rather than training one from scratch."],
+      ["Results", "On the full held-out sets, perplexity fell from 4.452 to 4.150 on DKD text (6.8% lower) and from 5.074 to 4.891 on general biomedical text (3.6% lower). Lower is better. In a separate comparison on 100 windows per text set, DKD-Qwen had the lowest bits per character on DKD text among five models: Qwen3.5-4B-Base, Qwen3-4B-Base, MedGemma-4B-pt, BioMistral-7B and DKD-Qwen. On 500 questions each, MedQA (67.8% against 68.8% for the base model) and MedMCQA (57.2% against 58.8%) showed no gain; both differences are within one standard error."],
+      ["Limitations", "DKD-Qwen is a research model and is not for clinical use. It can state unsupported figures. These results come from one training run without ablations, and PubMedQA has not been run. Held-out documents were separated from training documents, but overlapping text between them has not been ruled out. MedGemma-4B-pt and BioMistral-7B are intended as starting points for further tuning, so this comparison does not show their best performance."],
+      ["What's next", "Phase II, planned for December 2026 to April 2027, will build and audit a DKD question-answering benchmark, add instruction tuning and evaluate against instruction-tuned and retrieval-based baselines. Kidney pathology, retinal images and clinical data are later stretch goals."],
+    ]),
+  },
+  {
+    _id: "project-semantic-steganography",
+    slug: "semantic-image-steganography",
+    title: "LSS Stegnography",
+    category: "Computer vision & information hiding",
+    summary:
+      "Latent space stegnography: hiding compressed messages in images with DINOv2-guided embedding, perceptual masking and error correction, with recovery through JPEG compression down to Quality 40.",
+    order: 4.5,
+    accent: "deep",
+    technology: ["DINOv2", "ViT-L/14", "EOT", "DiffJPEG", "BCH codes", "Brotli", "tiktoken", "Streamlit"],
+    image: {
+      url: "/work/semantic-steganography-cover.webp",
+      alt: "Conceptual illustration of a mountain-lake image divided into sixteen tiles, revealing hidden feature vectors beneath its surface.",
+      caption: "AI-generated concept illustration of feature-guided information hiding; not an experimental output.",
+    },
+    gallery: [
+      {
+        url: "/work/semantic-steganography-pipeline.webp",
+        alt: "Payload preparation uses tiktoken, Brotli and per-tile BCH coding. A 1024 by 1024 cover is split into a 4 by 4 grid for DINOv2-guided embedding. Recovery reads image features, corrects errors and decompresses the message.",
+        caption: "AI-generated conceptual architecture: payload preparation, image embedding and message recovery.",
+      },
+      {
+        url: "/work/semantic-steganography-robustness.webp",
+        alt: "An optimization loop applies texture and luminance masking with edge feathering, samples differentiable JPEG qualities and 8-bit quantization with a straight-through estimator, then evaluates DINOv2 CLS features to update the image perturbation.",
+        caption: "AI-generated conceptual diagram of perceptual masking and transformation-aware optimization; no measured performance curves are depicted.",
+      },
+    ],
+    body: article([
+      ["Information hiding through visual features", "I architected a semantic steganography pipeline using DINOv2 ViT-L/14 CLS embeddings to guide the hiding of compressed payloads in 1024 × 1024 images. The output remains an image: small pixel perturbations carry the message, while learned visual features guide embedding instead of relying on fragile least-significant-bit substitutions."],
+      ["Payload preparation and error correction", "The encoding scheme combines tiktoken and Brotli compression with a 4 × 4 tiled image layout and per-tile BCH(63, k) error-correcting codes. The pipeline supports up to 1,024 embedded bits, with compression and coding overhead determining how much source text fits."],
+      ["Robustness to JPEG and quantization", "I implemented Expectation Over Transformation (EOT) with multi-quality differentiable JPEG simulation using DiffJPEG, alongside an 8-bit Straight-Through Estimator (STE). Optimizing through these transformations supported payload recovery after lossy JPEG compression down to Quality 40."],
+      ["Perceptual masking without tile seams", "A dual perceptual masking model combines local texture variance and Weber’s law luminance adaptation to control where perturbations are applied. Cosine edge feathering smooths tile boundaries to avoid visible border artifacts while keeping the embedded changes visually unobtrusive."],
+      ["Interactive demo and evaluation", "I built an end-to-end Streamlit demo for the embedding and recovery workflow, with automated evaluation scripts tracking bit accuracy against image-quality degradation. The generated diagrams explain the design; they are not screenshots or measured evaluation results."],
+    ]),
+  },
+  {
     _id: "project-driveo",
     slug: "driveo",
     title: "Driveo",
@@ -144,6 +207,25 @@ const projects: CaseStudy[] = [
         "Implementation",
         "I built the assistant with LangGraph and Model Context Protocol, integrating OAuth 2.0 for connected services and Langfuse for tracing.",
       ],
+    ]),
+  },
+  {
+    _id: "project-trouv",
+    slug: "tiny-rov-trouv",
+    title: "Tiny Remotely Operated Underwater Vehicle",
+    category: "Underwater robotics",
+    summary: "A compact, modular underwater vehicle designed as a hands-on introduction to propulsion, buoyancy and embedded control.",
+    order: 5.5,
+    accent: "sky",
+    image: { url: "/work/trouv.webp", alt: "A compact underwater vehicle prototype with a green frame, three propellers and two buoyancy canisters on a table." },
+    technology: ["Raspberry Pi Pico", "MicroPython", "PWM", "DC motors", "3D printing"],
+    proofLinks: [{ label: "Project presentation", url: "https://canva.link/dw2tg5gx76vazfs" }],
+    body: article([
+      ["An accessible underwater robotics platform", "The Tiny Remotely Operated Underwater Vehicle (TROUV) is a compact educational platform developed in the context of the Autonomous Underwater Vehicle Club at ZHCET, AMU. Its modular design brings mechanical construction, electronics and programmable control together in a small vehicle that can be explored and adapted for learning."],
+      ["Structure and buoyancy", "A lightweight 3D-printed chassis holds the motors, wiring and buoyancy modules. Two adjustable canisters provide flotation; changing their air and water content or position helps balance the vehicle and tune its buoyancy. The design also considers sealing, weight distribution and tether drag."],
+      ["Propulsion and movement", "Three miniature DC motor thrusters provide movement: two horizontal thrusters drive forward and reverse motion and differential steering, while a vertical thruster controls ascent and descent. Propellers mounted on the motors produce thrust at low speeds."],
+      ["Electronics and control", "A Raspberry Pi Pico supplies PWM signals to H-bridge motor drivers, allowing motor speed and direction to be controlled without driving motors directly from the microcontroller. The presentation describes tethered USB power and optional battery-powered configurations, with serial communication as a possible extension."],
+      ["Programming and learning", "MicroPython maps operator inputs to thruster functions, adjusts PWM duty cycles and reverses motor direction. The platform is intended for experimentation with mechanical design, buoyancy, embedded programming and control, with room for extensions such as safety stops and joystick input."],
     ]),
   },
   {
@@ -287,23 +369,35 @@ const publications: CaseStudy[] = [
   {
     _id: "publication-auv",
     slug: "auv-vision-navigation",
-    title: "Vision-based navigation for an underwater vehicle",
+    title: "Autonomous Underwater Vehicle Platform with Integrated Perception and Control",
     category: "Presentation",
     date: "2025",
-    venue: "IEEE DELCON 2025",
+    venue: "IEEE DELCON 2025, Jamia Millia Islamia",
+    authors: "AUV-ZHCET Club (Team Presentation)",
     summary:
-      "A four-degree-of-freedom autonomous underwater vehicle with perception-driven navigation.",
+      "AUV-ZHCET Club team presentation on a four-degree-of-freedom autonomous underwater vehicle integrating hardware, computer vision, and control.",
     order: 3,
     accent: "deep",
-    technology: ["Computer vision", "Robotics", "Navigation"],
+    technology: ["Object detection", "SuperPoint", "LightGlue", "PnP", "Autonomous navigation"],
+    image: {
+      url: "/work/auv-delcon-2025.webp",
+      alt: "Three AUV-ZHCET Club members pose with their underwater vehicle at IEEE DELCON 2025.",
+      caption: "AUV-ZHCET Club at the IEEE DELCON 2025 Project Exhibition. Photo from the MTS AUV-ZHCET Club LinkedIn post.",
+    },
+    proofLinks: [
+      {
+        label: "Club’s LinkedIn post",
+        url: "https://www.linkedin.com/posts/mts-auv-zhcet_it-was-an-honor-to-represent-mts-auv-zhcet-share-7390445022812368896-t70s/",
+      },
+    ],
     body: article([
       [
-        "The work",
-        "A four-degree-of-freedom autonomous underwater vehicle integrating computer vision and control for perception-driven navigation.",
+        "Team presentation",
+        "We presented the AUV-ZHCET Club’s four-degree-of-freedom autonomous underwater vehicle at IEEE DELCON 2025 at Jamia Millia Islamia. The presentation covered the full hardware and software platform, including how perception and control work together.",
       ],
       [
         "My contribution",
-        "I developed and integrated computer-vision algorithms for detecting and navigating through marine environments. The findings were presented at IEEE DELCON 2025.",
+        "I developed the computer-vision stack for object detection, visual localization, and perception-driven navigation. The localization pipeline used SuperPoint for feature detection, LightGlue for feature matching, and PnP to estimate pose.",
       ],
     ]),
   },
@@ -333,6 +427,18 @@ export const seed: Portfolio = {
     { _id: "workshop-python-robotics", title: "Python for Robotics", role: "Guest lecturer", description: "Taught Python libraries as part of a broader introduction to robotics workshop.", order: 2 },
     { _id: "workshop-ai-glocal", title: "Introduction to AI", role: "Guest lecturer", organization: "Glocal University", description: "Introduced the basic concepts of artificial intelligence to workshop participants.", order: 3 },
     { _id: "workshop-rc-glocal", title: "Hands-on RC Cars", role: "Workshop instructor", organization: "Glocal University", description: "Taught the concepts behind RC cars and guided students as they built their own.", order: 4 },
+    {
+      _id: "workshop-niot",
+      title: "Underwater Vehicles & Mission Planning",
+      role: "Workshop instructor",
+      organization: "National Institute of Ocean Technology (NIOT)",
+      description: "Led a workshop on underwater vehicles and how to plan their missions. Image: AI-generated illustration.",
+      image: {
+        url: "/workshops/niot-underwater-vehicles.webp",
+        alt: "Illustration of an NIOT instructor teaching students with a mission planner waypoint map and diagrams of an AUV and an ROV.",
+      },
+      order: 5,
+    },
   ],
   settings: {
     workshopsTitle: "Workshops & teaching.",

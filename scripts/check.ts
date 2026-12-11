@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { seed } from "../lib/seed";
 import { httpUrl, selectionFromParams } from "../lib/links";
 
@@ -27,4 +28,12 @@ assert.equal(selectionFromParams(new URLSearchParams()), null);
 assert.equal(httpUrl("javascript:alert(1)"), undefined);
 assert.equal(httpUrl("not a URL"), undefined);
 assert.equal(httpUrl("https://example.com/paper"), "https://example.com/paper");
+const steganography = seed.projects.find((item) => item.slug === "semantic-image-steganography");
+assert.ok(steganography?.body?.length, "Steganography project needs its case study");
+assert.ok(steganography.gallery);
+assert.equal(steganography.gallery?.length, 2, "Both pipeline diagrams should be included");
+for (const media of [steganography.image, ...steganography.gallery]) {
+  assert.ok(media?.alt, "Project images need alternative text");
+  assert.ok(media.url && existsSync(new URL(`../public${media.url}`, import.meta.url)), "Project images must exist locally");
+}
 console.log("Portfolio content and link checks passed.");

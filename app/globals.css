@@ -1188,6 +1188,8 @@ img {
 .workshops-pinned .workshops-stage { position: sticky; top: 0; min-height: 100svh; display: flex; align-items: center; }
 .workshops-stage > .container { width: 100%; }
 .workshops-pinned .workshops-window { overflow: hidden; }
+.workshops-pinned .workshops-track { will-change: transform; }
+.workshops-section:not(.workshops-pinned) .workshops-indicator { visibility: hidden; }
 .workshops-indicator { display: flex; align-items: center; gap: 18px; margin: -20px 0 24px; color: var(--muted); font-size: 11px; }
 .workshops-indicator > div { width: 100px; height: 2px; background: var(--line); }
 .workshops-indicator div span { display: block; height: 100%; background: var(--blue); transform-origin: left; }

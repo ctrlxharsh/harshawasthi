@@ -1,0 +1,2 @@
+import{t as e}from"./readFile-VVxZs7cG.js";import{n as t}from"./getSSOTokenFromFile-B41ByL50.js";var n={getFileRecord(){return e},interceptFile(t,n){e[t]=Promise.resolve(n)},getTokenRecord(){return t},interceptToken(e,n){t[e]=n}};export{n as t};
+//# sourceMappingURL=externalDataInterceptor-BpeWqni6.js.map
