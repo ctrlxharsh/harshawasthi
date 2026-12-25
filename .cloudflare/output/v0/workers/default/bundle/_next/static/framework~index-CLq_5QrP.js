@@ -1,2 +1,0 @@
-import{t as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t}from"./framework~index~page~app-route-handler-dispatch-Q3-HdztJ.js";var n=e((e=>{e.prerender=t().prerender}));export{n as t};
-//# sourceMappingURL=framework~index-CLq_5QrP.js.map

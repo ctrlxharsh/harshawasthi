@@ -1,2 +1,0 @@
-import{n as e}from"./auth-B-vjgfPy.js";async function t(){try{return Response.json({owner:await e()},{headers:{"Cache-Control":`no-store`}})}catch{return Response.json({owner:!1},{headers:{"Cache-Control":`no-store`}})}}export{t as GET};
-//# sourceMappingURL=route-eT1WIIjE.js.map

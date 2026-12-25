@@ -1,2 +1,0 @@
-import{sep as e}from"node:path";import{homedir as t}from"node:os";import{readFile as n}from"node:fs/promises";var r={},i=()=>process&&process.geteuid?`${process.geteuid()}`:`DEFAULT`,a=()=>{let{HOME:n,USERPROFILE:a,HOMEPATH:o,HOMEDRIVE:s=`C:${e}`}=process.env;if(n)return n;if(a)return a;if(o)return`${s}${o}`;let c=i();return r[c]||(r[c]=t()),r[c]},o={},s={},c=(e,t)=>s[e]===void 0?((!o[e]||t?.ignoreCache)&&(o[e]=n(e,`utf8`)),o[e]):s[e];export{c as n,a as r,s as t};
-//# sourceMappingURL=readFile-VVxZs7cG.js.map
