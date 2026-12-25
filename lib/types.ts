@@ -1,9 +1,11 @@
 import type { PortableTextBlock } from "next-sanity";
 
+export type ItemKind = "project" | "research";
 export type ProofLink = { _key?: string; label: string; url: string };
 export type Media = { url?: string; alt?: string; caption?: string };
 export type CaseStudy = {
   _id: string;
+  _updatedAt?: string;
   title: string;
   slug: string;
   category: string;

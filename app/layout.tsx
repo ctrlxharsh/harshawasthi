@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Google_Sans_Flex, Roboto } from "next/font/google";
+import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const display = Google_Sans_Flex({
@@ -14,17 +15,29 @@ const body = Roboto({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://harshawasthi.in"),
+  metadataBase: new URL(SITE_URL),
   title: "Harsh Awasthi | Research & Engineering",
   description:
     "Research, projects and experience by Harsh Awasthi in machine learning, computer vision and autonomous robotics.",
-  alternates: { canonical: "/" },
   openGraph: {
+    siteName: "Harsh Awasthi",
     title: "Harsh Awasthi | Research & Engineering",
     description:
       "Exploring machine learning, computer vision and autonomous systems.",
-    url: "/",
     type: "website",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        alt: "Illustrated underwater research vehicle above mapped seabed contours",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Harsh Awasthi | Research & Engineering",
+    description:
+      "Research, projects and experience by Harsh Awasthi in machine learning, computer vision and autonomous robotics.",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

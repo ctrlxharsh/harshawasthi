@@ -9,7 +9,6 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import {
   Dialog,
@@ -18,12 +17,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MotionProvider, Reveal, HoverCard, AwardWave, useHydrated } from "@/components/Animated";
+import { PortableContent } from "@/components/PortableContent";
 import { Workshops } from "@/components/Workshops";
 import BlurText from "@/components/BlurText";
-import type { CaseStudy, Media, Portfolio, TimelineEntry } from "@/lib/types";
-import { httpUrl, selectionFromParams } from "@/lib/links";
+import type { CaseStudy, ItemKind, Portfolio, TimelineEntry } from "@/lib/types";
+import { httpUrl, selectionFromLocation } from "@/lib/links";
+import { coverFor, itemPath, orderProjects, splitPublications } from "@/lib/site";
 
-type Selection = { kind: "project" | "research"; slug: string };
+type Selection = { kind: ItemKind; slug: string };
 const PROJECT_SCROLL_FACTOR = 1.3;
 
 const heroTransition = { duration: 0.48, ease: [0.22, 1, 0.36, 1] } as const;
@@ -32,51 +33,6 @@ const organizationLogos: Record<string, string> = {
   "BMW Group · Munich, Germany": "/organizations/bmw.png",
   "Andromeida Maritime Solutions": "/organizations/andromeida.svg",
   "Indian Institute of Technology (BHU)": "/organizations/iit-bhu.png",
-};
-const archivedCovers: Record<string, Media> = {
-  lagps: {
-    url: "/work/lagps.webp",
-    alt: "The LaGPS architecture connects a semantic interpreter to a symbolic executor that produces a segmentation mask.",
-    caption: "LaGPS architecture, from the MusIML workshop presentation.",
-  },
-  "air-quality-estimation": {
-    url: "/work/pm.webp",
-    alt: "Air quality estimation project artwork",
-  },
-  newssure: { url: "/work/newssure.webp", alt: "NewsSure project artwork" },
-  "agenda-ai": { url: "/work/agendaai.webp", alt: "Agenda AI project artwork" },
-  "auv-perception-control": {
-    url: "/work/sea5.webp",
-    alt: "Autonomous underwater vehicle project artwork",
-  },
-};
-
-function coverFor(item: CaseStudy) {
-  return item.image?.url ? item.image : archivedCovers[item.slug];
-}
-
-const PortableComponents: PortableTextComponents = {
-  types: {
-    media: ({ value }: { value: Media }) =>
-      value.url ? (
-        <figure>
-          <img src={value.url} alt={value.alt || ""} />
-          {value.caption && <figcaption>{value.caption}</figcaption>}
-        </figure>
-      ) : null,
-  },
-  marks: {
-    link: ({ children, value }) => {
-      const href = typeof value?.href === "string" ? value.href : "";
-      return /^https?:\/\//i.test(href) ? (
-        <a href={href} target="_blank" rel="noopener noreferrer">
-          {children}
-        </a>
-      ) : (
-        <>{children}</>
-      );
-    },
-  },
 };
 
 function Card({
@@ -115,7 +71,7 @@ function Card({
         <HoverCard>
           <a
             className={compact ? "work-card work-card-compact" : "work-card"}
-            href={`/?${kind}=${encodeURIComponent(item.slug)}`}
+            href={itemPath(kind, item.slug)}
             onClick={(event) => {
               if (
                 event.metaKey ||
@@ -339,25 +295,9 @@ export function PortfolioPage({
       )
     : undefined;
 
-  const allProjects = [...data.projects].sort(
-    (a, b) => (a.order ?? 999) - (b.order ?? 999),
-  );
-  const featured = allProjects
-    .filter((project) => project.featuredOnHome)
-    .sort((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999))
-    .slice(0, 4);
-  const featuredSlugs = new Set(featured.map((item) => item.slug));
-  const orderedProjects = [
-    ...featured,
-    ...allProjects.filter((item) => !featuredSlugs.has(item.slug)),
-  ];
-  const remainingProjects = orderedProjects.slice(4);
-  const papers = data.publications.filter(
-    (item) => item.category?.toLowerCase() !== "presentation",
-  );
-  const presentations = data.publications.filter(
-    (item) => item.category?.toLowerCase() === "presentation",
-  );
+  const { ordered: orderedProjects, remaining: remainingProjects } =
+    orderProjects(data.projects);
+  const { papers, presentations } = splitPublications(data.publications);
 
   useEffect(() => {
     const stage = showcaseStage.current, windowEl = showcaseWindow.current, track = showcaseTrack.current;
@@ -402,7 +342,7 @@ export function PortfolioPage({
     const update = () => {
       closing.current = false;
       setSelection(
-        selectionFromParams(new URLSearchParams(window.location.search)),
+        selectionFromLocation(window.location.pathname, window.location.search),
       );
     };
     window.addEventListener("popstate", update);
@@ -412,24 +352,22 @@ export function PortfolioPage({
   const open = useCallback((next: Selection, element: HTMLElement) => {
     trigger.current = element;
     closing.current = false;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("project");
-    url.searchParams.delete("research");
-    url.searchParams.set(next.kind, next.slug);
-    window.history.pushState({ portfolioDialog: true }, "", url);
+    window.history.pushState(
+      { portfolioDialog: true },
+      "",
+      itemPath(next.kind, next.slug),
+    );
     setSelection(next);
   }, []);
 
   const close = useCallback(() => {
     const url = new URL(window.location.href);
-    if (closing.current || !selectionFromParams(url.searchParams)) return;
+    if (closing.current || !selectionFromLocation(url.pathname, url.search)) return;
     if (window.history.state?.portfolioDialog) {
       closing.current = true;
       window.history.back();
     } else {
-      url.searchParams.delete("project");
-      url.searchParams.delete("research");
-      window.history.replaceState(null, "", url);
+      window.history.replaceState(null, "", "/");
       setSelection(null);
     }
   }, []);
@@ -666,11 +604,23 @@ export function PortfolioPage({
               </div>
             </div></div>
           </div>
-          {expanded && <div className="container projects-archive" id="all-projects" ref={projectsGrid}>
-            <div className="projects-archive-heading"><h3 ref={additionalHeading} tabIndex={-1}>More projects</h3><button className="pill pill-outline" type="button" onClick={() => { setExpanded(false); moveShowcase(4); moreProjects.current?.focus({ preventScroll: true }); }}>Show fewer projects <ArrowDown size={16} className="turned" /></button></div>
-            <div className="project-grid">{remainingProjects.map((item, index) => <Card key={item._id} item={item} kind="project" index={index + 4} onOpen={open} newlyShown delay={Math.min(index, 5) * 0.04} />)}</div>
-          </div>}
-          <noscript><div className="container project-grid projects-actions-fallback">{remainingProjects.map((item, index) => <Card key={item._id} item={item} kind="project" index={index + 4} onOpen={open} />)}</div></noscript>
+          {remainingProjects.length > 0 && (
+            <>
+              <div
+                className={
+                  expanded
+                    ? "container projects-archive"
+                    : "container projects-archive projects-archive-collapsed"
+                }
+                id="all-projects"
+                ref={projectsGrid}
+              >
+                <div className="projects-archive-heading"><h3 ref={additionalHeading} tabIndex={-1}>More projects</h3><button className="pill pill-outline" type="button" onClick={() => { setExpanded(false); moveShowcase(4); moreProjects.current?.focus({ preventScroll: true }); }}>Show fewer projects <ArrowDown size={16} className="turned" /></button></div>
+                <div className="project-grid">{remainingProjects.map((item, index) => <Card key={item._id} item={item} kind="project" index={index + 4} onOpen={open} newlyShown={expanded} delay={Math.min(index, 5) * 0.04} />)}</div>
+              </div>
+              <noscript><style>{".projects-archive-collapsed{display:block}"}</style></noscript>
+            </>
+          )}
         </section>
 
         <section className="section about-section" id="about" ref={aboutRef}>
@@ -773,7 +723,11 @@ export function PortfolioPage({
         <span>
           © {new Date().getFullYear()} {data.profile.name}
         </span>
-        <a href="#top">Back to top ↑</a>
+        <div className="footer-links">
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/feed.xml">Atom feed</a>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
 
       <AnimatePresence mode="wait">
@@ -784,11 +738,14 @@ export function PortfolioPage({
             onClose={close}
             onRestoreFocus={() => {
               if (
-                selectionFromParams(new URLSearchParams(window.location.search))
+                selectionFromLocation(
+                  window.location.pathname,
+                  window.location.search,
+                )
               )
                 return;
               const source = trigger.current;
-              const targetHref = `/?${selection.kind}=${encodeURIComponent(selection.slug)}`;
+              const targetHref = itemPath(selection.kind, selection.slug);
               if (
                 source?.getAttribute("href") === targetHref &&
                 source.getClientRects().length
@@ -815,12 +772,7 @@ export function PortfolioPage({
           <article className="container noscript-article">
             <h2>{selected.title}</h2>
             <p>{selected.summary}</p>
-            {selected.body && (
-              <PortableText
-                value={selected.body}
-                components={PortableComponents}
-              />
-            )}
+            {selected.body && <PortableContent value={selected.body} />}
             {selected.proofLinks
               ?.filter((link) => httpUrl(link.url))
               .map((link) => (
@@ -923,12 +875,7 @@ function CaseDialog({
                 ))}
               </div>
             )}
-            {selected.body && (
-              <PortableText
-                value={selected.body}
-                components={PortableComponents}
-              />
-            )}
+            {selected.body && <PortableContent value={selected.body} />}
             {httpUrl(selected.videoUrl) && (
               <p>
                 <a

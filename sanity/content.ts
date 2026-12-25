@@ -1,7 +1,7 @@
 import { defineQuery } from "next-sanity";
 import { client } from "./client";
 import { seed } from "@/lib/seed";
-import type { Portfolio } from "@/lib/types";
+import type { CaseStudy, ItemKind, Portfolio } from "@/lib/types";
 
 const portfolioQuery = defineQuery(`{
   "settings": *[_type == "siteSettings" && _id == "siteSettings"][0] { ..., "heroImage": heroImage { ..., "url": asset->url } },
@@ -40,4 +40,13 @@ export async function getPortfolio(): Promise<Portfolio> {
     console.error("Unable to load published portfolio content:", error);
     return seed;
   }
+}
+
+export function findCaseStudy(
+  portfolio: Portfolio,
+  kind: ItemKind,
+  slug: string,
+): CaseStudy | undefined {
+  const list = kind === "project" ? portfolio.projects : portfolio.publications;
+  return list.find((item) => item.slug === slug);
 }
